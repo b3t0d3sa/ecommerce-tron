@@ -1,0 +1,7 @@
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  socket.on('connect', () => {
+    document.body.innerHTML = "<h1>¡CONECTADO AL SERVIDOR DE TRON!</h1>";
+  });
+</script>
