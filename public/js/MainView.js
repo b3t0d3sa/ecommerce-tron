@@ -16,21 +16,15 @@ define(function(require) {
   require('slide.jquery');
 
   var baseURL;
+  const URL_LOCAL = 'http://localhost:3000'; // Nueva constante para la URL local
   var MainView = Backbone.View.extend({
     initialize: function() {
+      // Ajuste para que tome la URL base del entorno actual (producción o desarrollo)
       baseURL = (function() {
-        var PRODUCTION = 'http://localhost:3000';
-        var DEVELOPMENT = 'http://localhost';
-        if (window && window.location && window.location.href) {
-          var href = window.location.href;
-          if (href.lastIndexOf('/') === href.length-1)
-            href = href.substring(0, href.length-1);
-          if (href == DEVELOPMENT)
-            return DEVELOPMENT;
-          else
-            return PRODUCTION;
+        if (window && window.location && window.location.origin) {
+          return window.location.origin;
         }
-        return PRODUCTION;
+        return URL_LOCAL; // Usar la constante aquí
       })();
 
       var self = this;
@@ -253,13 +247,9 @@ define(function(require) {
     },
     showSidebarAndChat: function(nickname) {
       this.$el.append('<div class="sidebarView"></div>');
-      this.$el.append('<div class="chatView"></div>');
       var sidebarView = new SidebarView({ el: this.$('.sidebarView'), socket: this.socket,
                                           nickname: nickname });
-      var chatView = new ChatView({ el: this.$('.chatView'), socket: this.socket,
-                                    nickname: nickname });
       this.sidebarView = sidebarView;
-      this.chatView = chatView;
     },
     showSinglePlayer: function() {
       this.$el.html('');
