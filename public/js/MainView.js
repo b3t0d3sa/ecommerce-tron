@@ -247,9 +247,14 @@ define(function(require) {
     },
     showSidebarAndChat: function(nickname) {
       this.$el.append('<div class="sidebarView"></div>');
+      this.$el.append('<div class="chatView"></div>');
       var sidebarView = new SidebarView({ el: this.$('.sidebarView'), socket: this.socket,
                                           nickname: nickname });
+
+      var chatView = new ChatView({ el: this.$('.chatView'), socket: this.socket,
+                                    nickname: nickname });
       this.sidebarView = sidebarView;
+            this.chatView = chatView;
     },
     showSinglePlayer: function() {
       this.$el.html('');
