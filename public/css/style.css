@@ -260,6 +260,7 @@ div.sidebarView tbody#playersOnline tr td:nth-child(1) {
 
 /* ChatView */
 div.chatView {
+    display: none !important;
     height: 30%; /* height: 250px; */
     position: fixed;
     bottom: 0;
