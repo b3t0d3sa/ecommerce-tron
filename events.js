@@ -30,6 +30,25 @@ module.exports = function(io, Game, Player, players, socketIdToSocket, socketIdT
       positions.push({ x: width-margin, y: margin, direction: 'W' });
       positions.push({ x: width-margin, y: height-margin, direction: 'W'});
       positions.push({ x: margin, y: height-margin, direction: 'E' });
+    } else {
+      // Distribuir a los jugadores equitativamente entre los 4 lados (hasta 12 o más)
+      var sides = ['N', 'E', 'S', 'W'];
+      var slotsPerSide = Math.ceil(numPlayers / 4);
+      for (var i = 0; i < numPlayers; i++) {
+        var side = sides[i % 4];
+        var slot = Math.floor(i / 4);
+        var fraction = (slot + 1) / (slotsPerSide + 1);
+
+        if (side === 'N') {
+          positions.push({ x: width * fraction, y: margin, direction: 'S' });
+        } else if (side === 'E') {
+          positions.push({ x: width - margin, y: height * fraction, direction: 'W' });
+        } else if (side === 'S') {
+          positions.push({ x: width * (1 - fraction), y: height - margin, direction: 'N' });
+        } else if (side === 'W') {
+          positions.push({ x: margin, y: height * (1 - fraction), direction: 'E' });
+        }
+      }
     }
 
     // Now clean all positions by making sure they are at multiples of 10
@@ -151,6 +170,9 @@ module.exports = function(io, Game, Player, players, socketIdToSocket, socketIdT
       var fromNickname = socketIdToPlayerName[socket.id];
       if (!(fromNickname in pendingGames))
         return;
+      // Limite maximo de 12 jugadores (1 host + 11 aceptados)
+      if (pendingGames[fromNickname].accepted.length >= 11)
+        return;
       pendingGames[fromNickname] = addToPending(pendingGames[fromNickname], nickname);
       socket.emit('playersInGameUpdate', pendingGames[fromNickname]);
       for (var i in socketIdToPlayerName) {
@@ -165,6 +187,9 @@ module.exports = function(io, Game, Player, players, socketIdToSocket, socketIdT
       var player = players[nickname];
       // This stops players trying to accept an invite to a game that does not exist
       if (!(fromNickname in pendingGames))
+        return;
+      // Limite maximo de 12 jugadores (1 host + 11 aceptados)
+      if (pendingGames[fromNickname].accepted.length >= 11)
         return;
       var index = indexOfKeyValuePairInArray(pendingGames[fromNickname].pending, 'nickname', nickname);
       if (index != -1) {
@@ -251,7 +276,7 @@ module.exports = function(io, Game, Player, players, socketIdToSocket, socketIdT
           });
 
           var gamePlayers = [pendingGames[nickname].host].concat(pendingGames[nickname].accepted);
-          var scale = gamePlayers.length;
+          var scale = gamePlayers.length <= 4 ? gamePlayers.length : 2 + Math.ceil(gamePlayers.length / 4);
           var width = 800*scale;
           var height = 450*scale;
           var positions = initialPositions(width, height, 50, gamePlayers.length);

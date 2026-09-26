@@ -70,7 +70,7 @@ define(function(require) {
       self.difficulty = players.difficulty;
       if (!self.isHost)
         self.$('td#difficulty span').text(self.difficulty);
-      self.$('#numPlayersInGame').html((players.accepted.length+1) + '/16');
+      self.$('#numPlayersInGame').html((players.accepted.length+1) + '/12');
       
       // Create Player object of host
       players.host = Player.createNewFromObject(players.host);
